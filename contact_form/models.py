@@ -9,7 +9,6 @@ from typing import ClassVar
 import wagtail
 from django.conf import settings
 from django.core.mail import EmailMultiAlternatives
-from django.core.mail import get_connection
 from django.core.validators import MinValueValidator
 from django.db import models
 from django.db import transaction
@@ -24,8 +23,8 @@ from wagtail.admin.panels import FieldPanel
 from wagtail.admin.panels import FieldRowPanel
 from wagtail.admin.panels import InlinePanel
 from wagtail.admin.panels import MultiFieldPanel
-from wagtail.contrib.forms.models import AbstractForm
 from wagtail.contrib.forms.models import AbstractEmailForm
+from wagtail.contrib.forms.models import AbstractForm
 from wagtail.contrib.forms.models import AbstractFormField
 from wagtail.contrib.forms.models import validate_to_address
 from wagtail.fields import RichTextField
@@ -229,7 +228,9 @@ class ContactPage(AbstractEmailForm):
 
         if request.method != "POST":
             form = self.get_form(page=self, user=request.user)
-            return self._protect_contact_response(self._render_contact_form(request, form, *args, **kwargs))
+            return self._protect_contact_response(
+                self._render_contact_form(request, form, *args, **kwargs)
+            )
 
         from contact_form.security import DuplicateContactSubmission
         from contact_form.security import FormSecurityError
@@ -238,8 +239,8 @@ class ContactPage(AbstractEmailForm):
         from contact_form.security import consume_post_rate_limit
         from contact_form.security import get_submission_fingerprint
         from contact_form.security import get_submission_nonce_hash
-        from contact_form.security import is_submission_nonce_used
         from contact_form.security import is_honeypot_filled
+        from contact_form.security import is_submission_nonce_used
         from contact_form.security import validate_form_security_token
 
         try:
@@ -265,7 +266,9 @@ class ContactPage(AbstractEmailForm):
                 request,
                 form,
                 *args,
-                security_error=_("You submitted the form too frequently. Please wait and try again."),
+                security_error=_(
+                    "You submitted the form too frequently. Please wait and try again."
+                ),
                 status=429,
                 **kwargs,
             )
@@ -283,14 +286,18 @@ class ContactPage(AbstractEmailForm):
                 request,
                 form,
                 *args,
-                security_error=_("We could not verify this form. Please reload the page and try again."),
+                security_error=_(
+                    "We could not verify this form. Please reload the page and try again."
+                ),
                 status=400,
                 **kwargs,
             )
             return self._protect_contact_response(response)
 
         if is_honeypot_filled(request, token_payload):
-            return self._protect_contact_response(self.render_landing_page(request, None, *args, **kwargs))
+            return self._protect_contact_response(
+                self.render_landing_page(request, None, *args, **kwargs)
+            )
 
         nonce_hash = get_submission_nonce_hash(
             page=self,
@@ -314,7 +321,9 @@ class ContactPage(AbstractEmailForm):
             return self._protect_contact_response(response)
 
         if nonce_was_used:
-            return self._protect_contact_response(self.render_landing_page(request, None, *args, **kwargs))
+            return self._protect_contact_response(
+                self.render_landing_page(request, None, *args, **kwargs)
+            )
 
         form = self.get_form(
             request.POST,
@@ -349,7 +358,9 @@ class ContactPage(AbstractEmailForm):
                     request,
                     form,
                     *args,
-                    security_error=_("The form is temporarily unavailable. Please try again later."),
+                    security_error=_(
+                        "The form is temporarily unavailable. Please try again later."
+                    ),
                     status=503,
                     **kwargs,
                 )
@@ -363,7 +374,9 @@ class ContactPage(AbstractEmailForm):
                 )
             )
 
-        return self._protect_contact_response(self._render_contact_form(request, form, *args, **kwargs))
+        return self._protect_contact_response(
+            self._render_contact_form(request, form, *args, **kwargs)
+        )
 
     def send_mail(self, form: Any) -> None:
         addresses: list[str] = [address.strip() for address in self.to_address.split(",")]
@@ -376,7 +389,6 @@ class ContactPage(AbstractEmailForm):
             body,
             sender,
             addresses,
-            connection=get_connection(username=None, password=None, fail_silently=None),
             headers={"Auto-Submitted": "auto-generated"},
         )
         message: Message = mail.message()

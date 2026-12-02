@@ -32,10 +32,13 @@ readme = "README.md"
 requires-python = ">=3.10"
 classifiers = [
   "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.15",
   "License :: OSI Approved :: BSD License",
   "Operating System :: OS Independent",
   "Framework :: Django",
+  "Framework :: Django :: 6.0",
   "Framework :: Wagtail",
+  "Framework :: Wagtail :: 8",
 ]
 
 [project.urls]
